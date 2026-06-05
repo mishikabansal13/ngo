@@ -1,0 +1,2996 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ImpactQuest – Gamified NGO Platform</title>
+  <meta name="description"
+    content="ImpactQuest motivates users to create social impact through volunteering, donations, awareness activities, and community participation." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+
+  <style>
+    /* ============================================================
+       CSS RESET & DESIGN TOKENS
+    ============================================================ */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      /* Palette */
+      --primary: #00d4aa;
+      --primary-dark: #00a885;
+      --primary-glow: rgba(0, 212, 170, 0.25);
+      --accent: #7c3aed;
+      --accent-light: #a78bfa;
+      --gold: #f59e0b;
+      --danger: #ef4444;
+      --success: #10b981;
+
+      /* Neutrals */
+      --bg: #0a0e1a;
+      --bg-card: #111827;
+      --bg-card2: #1a2236;
+      --border: rgba(255, 255, 255, 0.07);
+      --border-light: rgba(255, 255, 255, 0.12);
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+
+      /* Misc */
+      --radius: 14px;
+      --radius-sm: 8px;
+      --shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+      --shadow-lg: 0 8px 48px rgba(0, 0, 0, 0.6);
+      --transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--primary-dark);
+      border-radius: 10px;
+    }
+
+    /* ============================================================
+       UTILITY CLASSES
+    ============================================================ */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .section {
+      padding: 96px 0;
+    }
+
+    .section-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(28px, 4vw, 42px);
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .section-subtitle {
+      color: var(--text-muted);
+      font-size: 17px;
+      margin-bottom: 56px;
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0, 212, 170, 0.12);
+      color: var(--primary);
+      border: 1px solid rgba(0, 212, 170, 0.3);
+      border-radius: 100px;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 4px 14px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 28px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 15px;
+      cursor: pointer;
+      border: none;
+      transition: var(--transition);
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #000;
+      box-shadow: 0 0 24px var(--primary-glow);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 40px var(--primary-glow);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border-light);
+    }
+
+    .btn-ghost:hover {
+      background: var(--bg-card2);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-danger-outline {
+      background: transparent;
+      color: var(--danger);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-danger-outline:hover {
+      background: rgba(239, 68, 68, 0.1);
+      border-color: var(--danger);
+    }
+
+    /* Grid helpers */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+
+    /* Card base */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      transition: var(--transition);
+    }
+
+    .card:hover {
+      border-color: var(--border-light);
+      transform: translateY(-3px);
+      box-shadow: var(--shadow);
+    }
+
+    /* ============================================================
+       BACKGROUND MESH / ORBS
+    ============================================================ */
+    .bg-mesh {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.18;
+      animation: floatOrb 12s ease-in-out infinite alternate;
+    }
+
+    .orb-1 {
+      width: 520px;
+      height: 520px;
+      background: var(--primary);
+      top: -120px;
+      left: -80px;
+      animation-delay: 0s;
+    }
+
+    .orb-2 {
+      width: 400px;
+      height: 400px;
+      background: var(--accent);
+      bottom: 10%;
+      right: -100px;
+      animation-delay: -4s;
+    }
+
+    .orb-3 {
+      width: 300px;
+      height: 300px;
+      background: var(--gold);
+      top: 45%;
+      left: 30%;
+      animation-delay: -8s;
+    }
+
+    @keyframes floatOrb {
+      from {
+        transform: translate(0, 0) scale(1);
+      }
+
+      to {
+        transform: translate(30px, 20px) scale(1.08);
+      }
+    }
+
+    /* ============================================================
+       NAVBAR
+    ============================================================ */
+    #navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      padding: 0 24px;
+      backdrop-filter: blur(20px);
+      background: rgba(10, 14, 26, 0.7);
+      border-bottom: 1px solid var(--border);
+      transition: var(--transition);
+    }
+
+    .nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      height: 68px;
+      gap: 40px;
+    }
+
+    .nav-logo {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--primary), var(--accent-light));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .nav-link {
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      color: var(--text-muted);
+      font-weight: 500;
+      font-size: 14px;
+      cursor: pointer;
+      transition: var(--transition);
+      text-decoration: none;
+      border: none;
+      background: transparent;
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      color: var(--primary);
+      background: rgba(0, 212, 170, 0.1);
+    }
+
+    .nav-xp {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-card2);
+      border: 1px solid var(--border-light);
+      border-radius: 100px;
+      padding: 6px 16px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .xp-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--primary);
+    }
+
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .hamburger span {
+      display: block;
+      width: 24px;
+      height: 2px;
+      background: var(--text);
+      border-radius: 2px;
+      transition: var(--transition);
+    }
+
+    /* ============================================================
+       HERO
+    ============================================================ */
+    #hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      position: relative;
+      z-index: 1;
+      padding-top: 68px;
+    }
+
+    .hero-content {
+      max-width: 640px;
+    }
+
+    .hero-tagline {
+      font-size: clamp(44px, 6vw, 76px);
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 800;
+      line-height: 1.08;
+      margin-bottom: 22px;
+    }
+
+    .hero-tagline span {
+      background: linear-gradient(135deg, var(--primary) 0%, #00ff88 50%, var(--accent-light) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-sub {
+      color: var(--text-muted);
+      font-size: 18px;
+      line-height: 1.7;
+      margin-bottom: 40px;
+    }
+
+    .hero-cta {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 60px;
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 40px;
+      flex-wrap: wrap;
+    }
+
+    .hero-stat-num {
+      font-size: 30px;
+      font-weight: 800;
+      color: var(--primary);
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    .hero-stat-label {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .hero-visual {
+      position: absolute;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 45%;
+      max-width: 540px;
+      pointer-events: none;
+    }
+
+    .hero-card-float {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 22px;
+      animation: cardFloat 3s ease-in-out infinite alternate;
+      box-shadow: 0 0 40px rgba(0, 212, 170, 0.12);
+    }
+
+    @keyframes cardFloat {
+      from {
+        transform: translateY(0px) rotate(-1deg);
+      }
+
+      to {
+        transform: translateY(-14px) rotate(1deg);
+      }
+    }
+
+    .hc-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .hc-avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .hc-name {
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .hc-level {
+      font-size: 12px;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .hc-xp-bar {
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 100px;
+      height: 8px;
+      margin: 8px 0 4px;
+      overflow: hidden;
+    }
+
+    .hc-xp-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), #00ff88);
+      border-radius: 100px;
+      width: 68%;
+      transition: width 1.2s ease;
+    }
+
+    .hc-badges {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .hc-badge {
+      font-size: 22px;
+      animation: popIn 0.4s ease;
+    }
+
+    @keyframes popIn {
+      from {
+        transform: scale(0);
+        opacity: 0;
+      }
+
+      to {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    /* Particles */
+    .particle {
+      position: absolute;
+      border-radius: 50%;
+      animation: particleFloat 8s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes particleFloat {
+
+      0%,
+      100% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 0.4;
+      }
+
+      50% {
+        transform: translateY(-40px) rotate(180deg);
+        opacity: 0.8;
+      }
+    }
+
+    /* ============================================================
+       DASHBOARD
+    ============================================================ */
+    #dashboard {
+      position: relative;
+      z-index: 1;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 24px;
+    }
+
+    /* Profile card */
+    .profile-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px;
+      text-align: center;
+    }
+
+    .profile-avatar {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      margin: 0 auto 16px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      box-shadow: 0 0 32px var(--primary-glow);
+    }
+
+    .profile-name {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .profile-lvl {
+      color: var(--primary);
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+
+    .xp-progress-wrap {
+      margin-bottom: 24px;
+    }
+
+    .xp-bar-bg {
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: 100px;
+      height: 10px;
+      overflow: hidden;
+      margin: 8px 0 4px;
+    }
+
+    .xp-bar-fill {
+      height: 100%;
+      border-radius: 100px;
+      background: linear-gradient(90deg, var(--primary), #00ff88);
+      transition: width 1s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .xp-bar-fill::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+      animation: shimmer 1.8s infinite;
+    }
+
+    @keyframes shimmer {
+      from {
+        transform: translateX(-100%);
+      }
+
+      to {
+        transform: translateX(100%);
+      }
+    }
+
+    .xp-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .profile-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .pstat {
+      background: var(--bg-card2);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      text-align: center;
+    }
+
+    .pstat-val {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--primary);
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    .pstat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Stats right */
+    .stats-right {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .impact-cards {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .impact-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .impact-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, var(--card-color, var(--primary)) 0%, transparent 70%);
+      opacity: 0.05;
+      transition: opacity 0.3s;
+    }
+
+    .impact-card:hover::before {
+      opacity: 0.1;
+    }
+
+    .impact-card:hover {
+      border-color: var(--card-color, var(--primary));
+      transform: translateY(-4px);
+    }
+
+    .impact-icon {
+      font-size: 32px;
+      margin-bottom: 12px;
+    }
+
+    .impact-val {
+      font-size: 30px;
+      font-weight: 800;
+      font-family: 'Space Grotesk', sans-serif;
+      color: var(--card-color, var(--primary));
+    }
+
+    .impact-label {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 500;
+      margin-top: 2px;
+    }
+
+    /* Level path */
+    .level-path {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+
+    .level-path h3 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+
+    .levels-scroll {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+
+    .levels-scroll::-webkit-scrollbar {
+      height: 4px;
+    }
+
+    .level-node {
+      flex: 0 0 auto;
+      text-align: center;
+      position: relative;
+    }
+
+    .level-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      margin: 0 auto 6px;
+      border: 2px solid var(--border);
+      color: var(--text-dim);
+      transition: var(--transition);
+    }
+
+    .level-node.done .level-circle {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #000;
+    }
+
+    .level-node.current .level-circle {
+      background: rgba(0, 212, 170, 0.15);
+      border-color: var(--primary);
+      color: var(--primary);
+      box-shadow: 0 0 16px var(--primary-glow);
+    }
+
+    .level-node.done .level-circle::after {
+      content: '✓';
+    }
+
+    .level-name {
+      font-size: 10px;
+      color: var(--text-muted);
+      max-width: 56px;
+    }
+
+    .level-connector {
+      position: absolute;
+      top: 24px;
+      left: 48px;
+      width: 12px;
+      height: 2px;
+      background: var(--border);
+    }
+
+    .level-node.done .level-connector {
+      background: var(--primary);
+    }
+
+    /* ============================================================
+       ACTIVITIES
+    ============================================================ */
+    #activities {
+      position: relative;
+      z-index: 1;
+    }
+
+    .activities-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    .activity-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px;
+      transition: var(--transition);
+      cursor: default;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .activity-card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--act-color, var(--primary)), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .activity-card:hover::after {
+      opacity: 1;
+    }
+
+    .activity-card:hover {
+      border-color: var(--act-color, var(--primary));
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .act-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .act-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .act-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .act-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .act-xp {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--act-color, var(--primary));
+      margin: 14px 0;
+    }
+
+    .act-xp-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .act-count {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .log-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-light);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .log-btn:hover {
+      background: var(--act-color, var(--primary));
+      color: #000;
+      border-color: transparent;
+      transform: scale(1.02);
+    }
+
+    /* XP Toast */
+    .xp-toast {
+      position: fixed;
+      top: 90px;
+      right: 24px;
+      z-index: 9999;
+      background: var(--bg-card);
+      border: 1px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 0 32px var(--primary-glow);
+      transform: translateX(120%);
+      transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      pointer-events: none;
+    }
+
+    .xp-toast.show {
+      transform: translateX(0);
+    }
+
+    .toast-icon {
+      font-size: 24px;
+    }
+
+    .toast-msg {
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .toast-xp {
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* ============================================================
+       BADGES
+    ============================================================ */
+    #badges {
+      position: relative;
+      z-index: 1;
+    }
+
+    .badges-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .badge-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      text-align: center;
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .badge-card.unlocked {
+      border-color: rgba(245, 158, 11, 0.4);
+    }
+
+    .badge-card.unlocked::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top, rgba(245, 158, 11, 0.08), transparent 70%);
+    }
+
+    .badge-card.unlocked:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 0 40px rgba(245, 158, 11, 0.2);
+    }
+
+    .badge-card.locked {
+      opacity: 0.5;
+      filter: grayscale(0.7);
+    }
+
+    .badge-emoji {
+      font-size: 52px;
+      margin-bottom: 14px;
+      display: block;
+      transition: transform 0.3s;
+    }
+
+    .badge-card.unlocked:hover .badge-emoji {
+      transform: scale(1.15) rotate(5deg);
+    }
+
+    .badge-name {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .badge-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
+    .badge-req {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 100px;
+    }
+
+    .badge-card.unlocked .badge-req {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--gold);
+    }
+
+    .badge-card.locked .badge-req {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+    }
+
+    .badge-unlocked-tag {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: var(--gold);
+      color: #000;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 100px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* ============================================================
+       LEADERBOARD
+    ============================================================ */
+    #leaderboard {
+      position: relative;
+      z-index: 1;
+    }
+
+    .leaderboard-wrap {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 24px;
+    }
+
+    .lb-table {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .lb-header {
+      padding: 20px 28px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .lb-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 28px;
+      border-bottom: 1px solid var(--border);
+      transition: var(--transition);
+    }
+
+    .lb-row:last-child {
+      border-bottom: none;
+    }
+
+    .lb-row:hover {
+      background: var(--bg-card2);
+    }
+
+    .lb-row.is-user {
+      background: rgba(0, 212, 170, 0.06);
+      border-left: 3px solid var(--primary);
+    }
+
+    .lb-rank {
+      width: 32px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 16px;
+      font-family: 'Space Grotesk', sans-serif;
+      flex-shrink: 0;
+    }
+
+    .rank-1 {
+      color: var(--gold);
+    }
+
+    .rank-2 {
+      color: #94a3b8;
+    }
+
+    .rank-3 {
+      color: #b45309;
+    }
+
+    .lb-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      background: var(--bg-card2);
+      flex-shrink: 0;
+    }
+
+    .lb-info {
+      flex: 1;
+    }
+
+    .lb-name {
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .lb-level {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .lb-xp {
+      font-weight: 800;
+      font-size: 15px;
+      color: var(--primary);
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    .lb-xp-label {
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    /* Top 3 podium */
+    .podium {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+
+    .podium h3 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 24px;
+    }
+
+    .podium-items {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .podium-item {
+      text-align: center;
+      flex: 1;
+    }
+
+    .podium-bar {
+      border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: center;
+      padding-top: 12px;
+      margin-bottom: 10px;
+    }
+
+    .podium-1 .podium-bar {
+      height: 120px;
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.3), rgba(245, 158, 11, 0.1));
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .podium-2 .podium-bar {
+      height: 90px;
+      background: linear-gradient(180deg, rgba(148, 163, 184, 0.3), rgba(148, 163, 184, 0.1));
+      border: 1px solid rgba(148, 163, 184, 0.3);
+    }
+
+    .podium-3 .podium-bar {
+      height: 70px;
+      background: linear-gradient(180deg, rgba(180, 87, 9, 0.3), rgba(180, 87, 9, 0.1));
+      border: 1px solid rgba(180, 87, 9, 0.3);
+    }
+
+    .podium-crown {
+      font-size: 22px;
+    }
+
+    .podium-place {
+      font-weight: 800;
+      font-size: 22px;
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    .podium-1 .podium-place {
+      color: var(--gold);
+    }
+
+    .podium-2 .podium-place {
+      color: #94a3b8;
+    }
+
+    .podium-3 .podium-place {
+      color: #b45309;
+    }
+
+    .podium-name {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .podium-xp {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* ============================================================
+       PORTFOLIO
+    ============================================================ */
+    #portfolio {
+      position: relative;
+      z-index: 1;
+    }
+
+    .portfolio-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    /* Activity feed */
+    .feed-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+
+    .feed-card h3 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .feed-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 340px;
+      overflow-y: auto;
+    }
+
+    .feed-list::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .feed-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px;
+      background: var(--bg-card2);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      transition: var(--transition);
+    }
+
+    .feed-item:hover {
+      border-color: var(--border-light);
+    }
+
+    .feed-emoji {
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .feed-text {
+      flex: 1;
+    }
+
+    .feed-name {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .feed-time {
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    .feed-xp-tag {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      background: rgba(0, 212, 170, 0.1);
+      padding: 2px 8px;
+      border-radius: 100px;
+    }
+
+    .feed-empty {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 14px;
+      padding: 32px 0;
+    }
+
+    /* Impact summary */
+    .impact-summary {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+
+    .impact-summary h3 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+
+    .impact-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .ibar-row {}
+
+    .ibar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+
+    .ibar-label span:first-child {
+      font-weight: 500;
+    }
+
+    .ibar-label span:last-child {
+      color: var(--text-muted);
+    }
+
+    .ibar-bg {
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: 100px;
+      height: 8px;
+      overflow: hidden;
+    }
+
+    .ibar-fill {
+      height: 100%;
+      border-radius: 100px;
+      transition: width 1s ease;
+    }
+
+    /* Portfolio badges */
+    .portfolio-badges {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+
+    .portfolio-badges h3 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+
+    .pb-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .pb-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-card2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 16px;
+      transition: var(--transition);
+    }
+
+    .pb-item.has-badge {
+      border-color: rgba(245, 158, 11, 0.3);
+    }
+
+    .pb-item:hover {
+      border-color: var(--gold);
+      transform: translateY(-2px);
+    }
+
+    .pb-emoji {
+      font-size: 22px;
+    }
+
+    .pb-name {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .pb-no-badge {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 14px;
+      padding: 24px 0;
+      width: 100%;
+    }
+
+    /* Contribution stats */
+    .contrib-stats {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+
+    .contrib-stats h3 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+
+    .contrib-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .cstat {
+      background: var(--bg-card2);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .cstat-val {
+      font-size: 26px;
+      font-weight: 800;
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    .cstat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* ============================================================
+       QUIZ MODAL
+    ============================================================ */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .modal {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: 20px;
+      padding: 40px;
+      max-width: 520px;
+      width: 90%;
+      transform: scale(0.92) translateY(20px);
+      transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .modal-overlay.open .modal {
+      transform: scale(1) translateY(0);
+    }
+
+    .modal h2 {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .modal-sub {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-bottom: 28px;
+    }
+
+    .quiz-q {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 18px;
+      line-height: 1.5;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .quiz-opt {
+      padding: 13px 18px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-card2);
+      border: 1px solid var(--border-light);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+      text-align: left;
+    }
+
+    .quiz-opt:hover {
+      background: rgba(0, 212, 170, 0.12);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .quiz-opt.correct {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .quiz-opt.wrong {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .quiz-feedback {
+      padding: 12px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+
+    .quiz-feedback.ok {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--success);
+    }
+
+    .quiz-feedback.bad {
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--danger);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: var(--bg-card2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 12px;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .modal {
+      position: relative;
+    }
+
+    /* ============================================================
+       FOOTER
+    ============================================================ */
+    #footer {
+      position: relative;
+      z-index: 1;
+      background: var(--bg-card);
+      border-top: 1px solid var(--border);
+      padding: 64px 0 32px;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 48px;
+      margin-bottom: 48px;
+    }
+
+    .footer-brand {}
+
+    .footer-logo {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--primary), var(--accent-light));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 12px;
+    }
+
+    .footer-tagline {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.7;
+      max-width: 260px;
+    }
+
+    .footer-col-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .footer-links a {
+      color: var(--text-muted);
+      font-size: 14px;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .footer-links a:hover {
+      color: var(--primary);
+    }
+
+    .footer-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .footer-socials {
+      display: flex;
+      gap: 12px;
+    }
+
+    .social-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-card2);
+      border: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      cursor: pointer;
+      transition: var(--transition);
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .social-btn:hover {
+      background: var(--primary);
+      color: #000;
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+
+    /* ============================================================
+       CONFETTI
+    ============================================================ */
+    .confetti-piece {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      pointer-events: none;
+      z-index: 9000;
+      animation: confettiFall 1.4s ease-in forwards;
+    }
+
+    @keyframes confettiFall {
+      0% {
+        transform: translate(0, 0) rotate(0deg);
+        opacity: 1;
+      }
+
+      100% {
+        transform: translate(var(--tx), 80vh) rotate(720deg);
+        opacity: 0;
+      }
+    }
+
+    /* ============================================================
+       RESPONSIVE
+    ============================================================ */
+    @media (max-width: 1024px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .leaderboard-wrap {
+        grid-template-columns: 1fr;
+      }
+
+      .footer-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .hero-visual {
+        display: none;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .nav-links {
+        display: none;
+        flex-direction: column;
+        position: absolute;
+        top: 68px;
+        left: 0;
+        right: 0;
+        background: var(--bg-card);
+        border-bottom: 1px solid var(--border);
+        padding: 16px;
+      }
+
+      .nav-links.open {
+        display: flex;
+      }
+
+      .hamburger {
+        display: flex;
+      }
+
+      .activities-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .badges-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .portfolio-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .grid-2,
+      .grid-3,
+      .grid-4,
+      .impact-cards {
+        grid-template-columns: 1fr;
+      }
+
+      .section {
+        padding: 64px 0;
+      }
+
+      .footer-grid {
+        grid-template-columns: 1fr;
+        gap: 32px;
+      }
+
+      .footer-bottom {
+        flex-direction: column;
+        gap: 16px;
+        text-align: center;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .badges-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .contrib-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .podium-items {
+        gap: 6px;
+      }
+    }
+
+    /* Section divider */
+    .section-divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border-light), transparent);
+      margin: 0 auto;
+      max-width: 800px;
+    }
+
+    /* Animated number */
+    .animated-num {
+      transition: all 0.4s;
+      display: inline-block;
+    }
+
+    /* Highlight box */
+    .highlight-box {
+      background: linear-gradient(135deg, rgba(0, 212, 170, 0.08), rgba(124, 58, 237, 0.08));
+      border: 1px solid rgba(0, 212, 170, 0.2);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ============================================================
+     BACKGROUND MESH
+============================================================ -->
+  <div class="bg-mesh" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- XP Toast Notification -->
+  <div class="xp-toast" id="xpToast" role="alert" aria-live="polite">
+    <span class="toast-icon" id="toastIcon">🎉</span>
+    <div>
+      <div class="toast-msg" id="toastMsg">Activity Logged!</div>
+      <div class="toast-xp" id="toastXp">+50 XP earned</div>
+    </div>
+  </div>
+
+  <!-- Quiz Modal -->
+  <div class="modal-overlay" id="quizModal" role="dialog" aria-modal="true" aria-labelledby="quizTitle">
+    <div class="modal">
+      <button class="modal-close" id="quizClose" aria-label="Close quiz">✕</button>
+      <h2 id="quizTitle">🌍 Awareness Quiz</h2>
+      <p class="modal-sub">Answer correctly to earn XP!</p>
+      <div id="quizContent"></div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+     NAVBAR
+============================================================ -->
+  <nav id="navbar" role="navigation" aria-label="Main navigation">
+    <div class="nav-inner">
+      <a href="#hero" class="nav-logo" aria-label="ImpactQuest Home">⚡ ImpactQuest</a>
+      <div class="nav-links" id="navLinks" role="list">
+        <button class="nav-link active" onclick="scrollToSection('hero')" role="listitem">Home</button>
+        <button class="nav-link" onclick="scrollToSection('dashboard')" role="listitem">Dashboard</button>
+        <button class="nav-link" onclick="scrollToSection('activities')" role="listitem">Activities</button>
+        <button class="nav-link" onclick="scrollToSection('badges')" role="listitem">Badges</button>
+        <button class="nav-link" onclick="scrollToSection('leaderboard')" role="listitem">Leaderboard</button>
+        <button class="nav-link" onclick="scrollToSection('portfolio')" role="listitem">Portfolio</button>
+      </div>
+      <div class="nav-xp" id="navXpDisplay" aria-label="Your XP">
+        <span class="xp-dot"></span>
+        <span id="navXp">0 XP</span>
+      </div>
+      <button class="hamburger" id="hamburger" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ============================================================
+     HERO SECTION
+============================================================ -->
+  <section id="hero" class="container" aria-labelledby="heroHeading">
+    <!-- Floating particles -->
+    <div aria-hidden="true" id="particles"></div>
+
+    <div class="hero-content">
+      <div class="badge-pill">🌱 Social Impact Platform</div>
+      <h1 class="hero-tagline" id="heroHeading">
+        Turn Good Deeds Into<br /><span>Epic Quests</span>
+      </h1>
+      <p class="hero-sub">
+        Volunteer. Donate. Educate. Earn XP, unlock badges, and rise on the leaderboard — all while creating real-world
+        change. Your impact has never been this rewarding.
+      </p>
+      <div class="hero-cta">
+        <button class="btn btn-primary" onclick="scrollToSection('activities')" id="heroStartBtn">🚀 Start Your Quest</button>
+        <button class="btn btn-ghost" onclick="scrollToSection('dashboard')" id="heroDashBtn">View Dashboard</button>
+      </div>
+      <div class="hero-stats">
+        <div>
+          <div class="hero-stat-num" id="heroTotalUsers">2,841</div>
+          <div class="hero-stat-label">Active Heroes</div>
+        </div>
+        <div>
+          <div class="hero-stat-num" id="heroActivities">14,530</div>
+          <div class="hero-stat-label">Activities Logged</div>
+        </div>
+        <div>
+          <div class="hero-stat-num" id="heroBadgesAwarded">9,200</div>
+          <div class="hero-stat-label">Badges Earned</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating hero card -->
+    <div class="hero-visual" aria-hidden="true">
+      <div class="hero-card-float">
+        <div class="hc-header">
+          <div class="hc-avatar">🦸</div>
+          <div>
+            <div class="hc-name">You</div>
+            <div class="hc-level" id="heroCardLevel">Level 1 — Newcomer</div>
+          </div>
+        </div>
+        <div class="xp-labels">
+          <span id="heroCardXp">0 XP</span>
+          <span id="heroCardNext">100 XP to next</span>
+        </div>
+        <div class="hc-xp-bar">
+          <div class="hc-xp-fill" id="heroCardFill" style="width:0%"></div>
+        </div>
+        <div class="hc-badges" id="heroCardBadges">🔒🔒🔒🔒</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- ============================================================
+     DASHBOARD SECTION
+============================================================ -->
+  <section id="dashboard" class="section" aria-labelledby="dashHeading">
+    <div class="container">
+      <div class="badge-pill">📊 Your Dashboard</div>
+      <h2 class="section-title" id="dashHeading">Mission Control</h2>
+      <p class="section-subtitle">Track your impact journey, level progress, and real-time statistics.</p>
+
+      <div class="dashboard-grid">
+        <!-- Profile Card -->
+        <div class="profile-card" role="complementary" aria-label="User profile">
+          <div class="profile-avatar" aria-hidden="true">🦸</div>
+          <div class="profile-name">ImpactHero</div>
+          <div class="profile-lvl" id="profileLevel">Level 1 — Newcomer</div>
+
+          <div class="xp-progress-wrap">
+            <div class="xp-labels">
+              <span id="dashXpCurrent">0 XP</span>
+              <span id="dashXpNext">Next: 100 XP</span>
+            </div>
+            <div class="xp-bar-bg">
+              <div class="xp-bar-fill" id="dashXpBar" style="width:0%"></div>
+            </div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:4px;" id="dashXpRemain">100 XP to level up
+            </div>
+          </div>
+
+          <div class="profile-stats">
+            <div class="pstat">
+              <div class="pstat-val animated-num" id="statTotalXp">0</div>
+              <div class="pstat-label">Total XP</div>
+            </div>
+            <div class="pstat">
+              <div class="pstat-val animated-num" id="statLevel">1</div>
+              <div class="pstat-label">Level</div>
+            </div>
+            <div class="pstat">
+              <div class="pstat-val animated-num" id="statActivities">0</div>
+              <div class="pstat-label">Activities</div>
+            </div>
+            <div class="pstat">
+              <div class="pstat-val animated-num" id="statBadges">0</div>
+              <div class="pstat-label">Badges</div>
+            </div>
+          </div>
+          <button class="btn btn-danger-outline" onclick="resetProgress()" id="resetBtn" style="width: 100%; margin-top: 20px; font-size: 13px; padding: 10px 20px;">
+            ⚠️ Reset Progress
+          </button>
+        </div>
+
+        <!-- Right panel -->
+        <div class="stats-right">
+          <!-- Impact cards -->
+          <div class="impact-cards">
+            <div class="impact-card" style="--card-color:#00d4aa">
+              <div class="impact-icon">🤝</div>
+              <div class="impact-val animated-num" id="statVolunteer">0</div>
+              <div class="impact-label">Volunteer Sessions</div>
+            </div>
+            <div class="impact-card" style="--card-color:#7c3aed">
+              <div class="impact-icon">🎁</div>
+              <div class="impact-val animated-num" id="statDonate">0</div>
+              <div class="impact-label">Donations Made</div>
+            </div>
+            <div class="impact-card" style="--card-color:#f59e0b">
+              <div class="impact-icon">📚</div>
+              <div class="impact-val animated-num" id="statQuiz">0</div>
+              <div class="impact-label">Quizzes Completed</div>
+            </div>
+            <div class="impact-card" style="--card-color:#10b981">
+              <div class="impact-icon">🌍</div>
+              <div class="impact-val animated-num" id="statCommunity">0</div>
+              <div class="impact-label">Community Drives</div>
+            </div>
+          </div>
+
+          <!-- Level path -->
+          <div class="level-path" aria-label="Level progression">
+            <h3>⚔️ Level Journey</h3>
+            <div class="levels-scroll" id="levelPath" role="list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- ============================================================
+     ACTIVITIES SECTION
+============================================================ -->
+  <section id="activities" class="section" aria-labelledby="actHeading">
+    <div class="container">
+      <div class="badge-pill">⚡ Activity Center</div>
+      <h2 class="section-title" id="actHeading">Log Your Impact</h2>
+      <p class="section-subtitle">Complete activities to earn XP and level up your impact score.</p>
+
+      <div class="activities-grid">
+        <!-- Volunteering -->
+        <div class="activity-card" style="--act-color:#00d4aa" id="actVolCard">
+          <div class="act-header">
+            <div class="act-icon">🤝</div>
+            <div>
+              <div class="act-title">Volunteer Work</div>
+              <div class="act-desc">Dedicate your time to local shelters, food banks, or community clean-up events.
+                Every hour counts!</div>
+            </div>
+          </div>
+          <div class="act-xp"><span class="act-xp-dot"></span> +50 XP per session</div>
+          <div class="act-count" id="volCount">Sessions logged: 0</div>
+          <button class="log-btn" onclick="logActivity('volunteer')" id="logVolBtn" aria-label="Log volunteer session">✅
+            Log Volunteer Session</button>
+        </div>
+
+        <!-- Donating -->
+        <div class="activity-card" style="--act-color:#7c3aed" id="actDonCard">
+          <div class="act-header">
+            <div class="act-icon">🎁</div>
+            <div>
+              <div class="act-title">Item Donation</div>
+              <div class="act-desc">Donate clothes, books, food, or supplies to those in need. Small acts of generosity
+                create big impact.</div>
+            </div>
+          </div>
+          <div class="act-xp" style="color:#7c3aed"><span class="act-xp-dot" style="background:#7c3aed"></span> +30 XP
+            per donation</div>
+          <div class="act-count" id="donCount">Donations logged: 0</div>
+          <button class="log-btn" onclick="logActivity('donate')" id="logDonBtn" style="--act-color:#7c3aed"
+            aria-label="Log item donation">✅ Log Item Donation</button>
+        </div>
+
+        <!-- Awareness Quiz -->
+        <div class="activity-card" style="--act-color:#f59e0b" id="actQuizCard">
+          <div class="act-header">
+            <div class="act-icon">📚</div>
+            <div>
+              <div class="act-title">Awareness Quiz</div>
+              <div class="act-desc">Test and expand your knowledge on global issues — climate change, poverty, health,
+                and education.</div>
+            </div>
+          </div>
+          <div class="act-xp" style="color:#f59e0b"><span class="act-xp-dot" style="background:#f59e0b"></span> +10 XP
+            per quiz</div>
+          <div class="act-count" id="quizCount">Quizzes completed: 0</div>
+          <button class="log-btn" onclick="openQuiz()" id="logQuizBtn" style="--act-color:#f59e0b"
+            aria-label="Take awareness quiz">📖 Take Quiz</button>
+        </div>
+
+        <!-- Community Drive -->
+        <div class="activity-card" style="--act-color:#10b981" id="actCommCard">
+          <div class="act-header">
+            <div class="act-icon">🌍</div>
+            <div>
+              <div class="act-title">Community Drive</div>
+              <div class="act-desc">Participate in neighbourhood campaigns, tree planting, awareness marches, or social
+                media drives.</div>
+            </div>
+          </div>
+          <div class="act-xp" style="color:#10b981"><span class="act-xp-dot" style="background:#10b981"></span> +40 XP
+            per drive</div>
+          <div class="act-count" id="commCount">Drives joined: 0</div>
+          <button class="log-btn" onclick="logActivity('community')" id="logCommBtn" style="--act-color:#10b981"
+            aria-label="Log community drive">✅ Join Community Drive</button>
+        </div>
+      </div>
+
+      <!-- Quick tip -->
+      <div class="highlight-box" style="margin-top:28px; display:flex; align-items:center; gap:16px;">
+        <span style="font-size:28px;">💡</span>
+        <div>
+          <strong>Pro Tip:</strong> <span style="color:var(--text-muted)">Volunteering gives the most XP per activity
+            (+50). Combine activities to unlock badges faster and climb the leaderboard!</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- ============================================================
+     BADGES SECTION
+============================================================ -->
+  <section id="badges" class="section" aria-labelledby="badgesHeading">
+    <div class="container">
+      <div class="badge-pill">🏅 Achievement Badges</div>
+      <h2 class="section-title" id="badgesHeading">Your Badge Collection</h2>
+      <p class="section-subtitle">Earn XP milestones to unlock exclusive achievement badges. Show the world your impact!
+      </p>
+
+      <div class="badges-grid" id="badgesGrid" aria-label="Badge collection">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- ============================================================
+     LEADERBOARD SECTION
+============================================================ -->
+  <section id="leaderboard" class="section" aria-labelledby="lbHeading">
+    <div class="container">
+      <div class="badge-pill">🏆 Leaderboard</div>
+      <h2 class="section-title" id="lbHeading">Global Impact Rankings</h2>
+      <p class="section-subtitle">See where you stand among the world's top impact heroes.</p>
+
+      <div class="leaderboard-wrap">
+        <!-- Main table -->
+        <div class="lb-table" role="table" aria-label="Leaderboard rankings">
+          <div class="lb-header" role="row">🏆 Top Impact Heroes</div>
+          <div id="lbRows" role="rowgroup"></div>
+        </div>
+
+        <!-- Podium -->
+        <div class="podium" aria-label="Top 3 podium">
+          <h3>🥇 Top 3 Podium</h3>
+          <div class="podium-items" id="podiumItems"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- ============================================================
+     PORTFOLIO SECTION
+============================================================ -->
+  <section id="portfolio" class="section" aria-labelledby="portHeading">
+    <div class="container">
+      <div class="badge-pill">📋 Volunteer Portfolio</div>
+      <h2 class="section-title" id="portHeading">Your Impact Story</h2>
+      <p class="section-subtitle">A complete record of your journey — activities, badges, and contribution milestones.
+      </p>
+
+      <div class="portfolio-grid">
+        <!-- Activity feed -->
+        <div class="feed-card" role="complementary" aria-label="Recent activity feed">
+          <h3>📅 Recent Activities <span style="color:var(--text-muted);font-weight:400;font-size:13px;"
+              id="feedCount">(0)</span></h3>
+          <div class="feed-list" id="activityFeed" aria-live="polite"></div>
+        </div>
+
+        <!-- Impact breakdown -->
+        <div class="impact-summary" aria-label="Impact breakdown">
+          <h3>📊 Impact Breakdown</h3>
+          <div class="impact-bars" id="impactBars"></div>
+        </div>
+
+        <!-- Earned badges in portfolio -->
+        <div class="portfolio-badges" aria-label="Earned badges in portfolio">
+          <h3>🏅 Earned Badges</h3>
+          <div class="pb-grid" id="portfolioBadges"></div>
+        </div>
+
+        <!-- Contribution stats -->
+        <div class="contrib-stats" aria-label="Contribution statistics">
+          <h3>📈 Contribution Stats</h3>
+          <div class="contrib-grid">
+            <div class="cstat">
+              <div class="cstat-val" style="color:var(--primary);" id="contribXp">0</div>
+              <div class="cstat-label">Total XP Earned</div>
+            </div>
+            <div class="cstat">
+              <div class="cstat-val" style="color:var(--accent-light);" id="contribActs">0</div>
+              <div class="cstat-label">Total Activities</div>
+            </div>
+            <div class="cstat">
+              <div class="cstat-val" style="color:var(--gold);" id="contribBadges">0</div>
+              <div class="cstat-label">Badges Unlocked</div>
+            </div>
+            <div class="cstat">
+              <div class="cstat-val" style="color:var(--success);" id="contribLevel">1</div>
+              <div class="cstat-label">Current Level</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- ============================================================
+     FOOTER
+============================================================ -->
+  <footer id="footer" role="contentinfo">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="footer-logo">⚡ ImpactQuest</div>
+          <p class="footer-tagline">
+            Gamifying social good — one quest at a time. Join thousands of change-makers creating a better world through
+            action, awareness, and community.
+          </p>
+        </div>
+        <div>
+          <div class="footer-col-title">Platform</div>
+          <div class="footer-links">
+            <a href="#hero">Home</a>
+            <a href="#dashboard">Dashboard</a>
+            <a href="#activities">Activities</a>
+            <a href="#badges">Badges</a>
+          </div>
+        </div>
+        <div>
+          <div class="footer-col-title">Community</div>
+          <div class="footer-links">
+            <a href="#leaderboard">Leaderboard</a>
+            <a href="#portfolio">Portfolio</a>
+            <a href="#activities">Volunteer</a>
+            <a href="#activities">Donate</a>
+          </div>
+        </div>
+        <div>
+          <div class="footer-col-title">Connect</div>
+          <div class="footer-socials">
+            <a href="#" class="social-btn" aria-label="Twitter">𝕏</a>
+            <a href="#" class="social-btn" aria-label="Instagram">📸</a>
+            <a href="#" class="social-btn" aria-label="LinkedIn">💼</a>
+            <a href="#" class="social-btn" aria-label="Email">✉️</a>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 ImpactQuest. All rights reserved.</span>
+        <span>Made with 💚 for a better world</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ============================================================
+     JAVASCRIPT
+============================================================ -->
+  <script>
+    /* ============================================================
+       DATA: LEVELS, BADGES, QUIZ QUESTIONS, LEADERBOARD
+    ============================================================ */
+
+    // Level definitions — name and cumulative XP required to reach that level
+    const LEVELS = [
+      { num: 1, name: 'Newcomer', xp: 0 },
+      { num: 2, name: 'Helper', xp: 100 },
+      { num: 3, name: 'Supporter', xp: 250 },
+      { num: 4, name: 'Volunteer', xp: 450 },
+      { num: 5, name: 'Contributor', xp: 700 },
+      { num: 6, name: 'Activist', xp: 1000 },
+      { num: 7, name: 'Change Maker', xp: 1350 },
+      { num: 8, name: 'Community Hero', xp: 1750 },
+      { num: 9, name: 'Impact Champion', xp: 2200 },
+      { num: 10, name: 'Impact Legend', xp: 2700 },
+    ];
+
+    // Badge definitions — emoji, name, description, XP required
+    const BADGES_DEF = [
+      { id: 'beginner', emoji: '🌱', name: 'Beginner Helper', desc: 'Take your first step towards creating impact.', xpReq: 0 },
+      { id: 'community', emoji: '🤝', name: 'Community Contributor', desc: 'Actively engage in community activities and drives.', xpReq: 100 },
+      { id: 'changemaker', emoji: '🔥', name: 'Change Maker', desc: 'Drive real change through consistent volunteering.', xpReq: 250 },
+      { id: 'hero', emoji: '⭐', name: 'Community Hero', desc: 'Become a pillar of your local community.', xpReq: 450 },
+      { id: 'champion', emoji: '🏆', name: 'Impact Champion', desc: 'Champion social causes and inspire others to act.', xpReq: 700 },
+      { id: 'legend', emoji: '👑', name: 'Impact Legend', desc: 'A legendary force for social good — true inspiration.', xpReq: 1000 },
+    ];
+
+    // Quiz questions pool
+    const QUIZ_POOL = [
+      { q: 'What percentage of the world\'s population lacks access to clean drinking water?', opts: ['5%', '10%', '26%', '50%'], correct: 2, exp: '26% of people worldwide lack access to safe drinking water.' },
+      { q: 'How many people worldwide live in extreme poverty (under $2.15/day)?', opts: ['200 million', '700 million', '1.5 billion', '3 billion'], correct: 1, exp: 'Approximately 700 million people live in extreme poverty.' },
+      { q: 'What is the leading cause of deforestation globally?', opts: ['Mining', 'Agriculture', 'Urbanisation', 'Paper production'], correct: 1, exp: 'Agriculture (especially cattle ranching and crop farming) causes ~80% of deforestation.' },
+      { q: 'How many children under age 5 die each year from preventable causes?', opts: ['500,000', '1 million', '5 million', '10 million'], correct: 2, exp: 'About 5 million children under 5 die from preventable causes annually.' },
+      { q: 'Which gas is the largest contributor to the greenhouse effect?', opts: ['Methane', 'Nitrous oxide', 'Carbon dioxide', 'Water vapour'], correct: 3, exp: 'Water vapour is the largest contributor, but CO₂ is the most critical human-produced greenhouse gas.' },
+      { q: 'What fraction of food produced globally is lost or wasted?', opts: ['1/10', '1/5', '1/3', '1/2'], correct: 2, exp: 'About one-third of all food produced globally is lost or wasted each year.' },
+      { q: 'How many species go extinct every day due to human activity?', opts: ['1-5', '10-15', '50-100', '200-300'], correct: 2, exp: 'Estimates suggest 50–100 species go extinct daily due to habitat destruction and climate change.' },
+      { q: 'What percentage of ocean plastic comes from land-based sources?', opts: ['40%', '60%', '80%', '95%'], correct: 2, exp: 'About 80% of ocean plastic pollution originates from land-based sources.' },
+    ];
+
+    // Sample leaderboard users (the real user is inserted dynamically)
+    const LB_USERS = [
+      { name: 'Priya Sharma', emoji: '🦁', xp: 2850, level: 10 },
+      { name: 'Arjun Mehta', emoji: '🐺', xp: 2420, level: 9 },
+      { name: 'Li Wei', emoji: '🦊', xp: 2100, level: 8 },
+      { name: 'Sofia Garcia', emoji: '🦅', xp: 1850, level: 8 },
+      { name: 'Amir Hassan', emoji: '🐉', xp: 1600, level: 7 },
+      { name: 'Emma Johnson', emoji: '🦋', xp: 1380, level: 7 },
+      { name: 'Ravi Patel', emoji: '🌟', xp: 1100, level: 6 },
+      { name: 'Nadia Kowalski', emoji: '🌸', xp: 870, level: 5 },
+      { name: 'James Osei', emoji: '⚡', xp: 620, level: 5 },
+      { name: 'Yuki Tanaka', emoji: '🎯', xp: 380, level: 4 },
+    ];
+
+    /* ============================================================
+       STATE — loaded from / saved to LocalStorage
+    ============================================================ */
+    let state = {
+      xp: 0,
+      volunteer: 0,
+      donate: 0,
+      quiz: 0,
+      community: 0,
+      feed: [],      // array of {emoji, name, time, xp}
+      unlockedBadges: ['beginner'],  // start with beginner badge
+    };
+
+    /** Load persisted state from LocalStorage */
+    function loadState() {
+      try {
+        const saved = localStorage.getItem('iqState');
+        if (saved) state = JSON.parse(saved);
+      } catch (e) { console.warn('State load error', e); }
+    }
+
+    /** Persist current state to LocalStorage */
+    function saveState() {
+      try {
+        localStorage.setItem('iqState', JSON.stringify(state));
+      } catch (e) { console.warn('State save error', e); }
+    }
+
+    /** Reset the state progress to zero */
+    function resetProgress() {
+      if (confirm('Are you sure you want to reset all your progress, XP, badges, and activity history? This cannot be undone.')) {
+        state = {
+          xp: 0,
+          volunteer: 0,
+          donate: 0,
+          quiz: 0,
+          community: 0,
+          feed: [],
+          unlockedBadges: ['beginner'],
+        };
+        saveState();
+        renderAll();
+        showToast('⚠️', 'Progress Reset!', 'Your XP and statistics have been set to 0.');
+      }
+    }
+
+    /* ============================================================
+       LEVEL HELPERS
+    ============================================================ */
+
+    /** Get current level object based on XP */
+    function getLevel(xp) {
+      let lv = LEVELS[0];
+      for (const l of LEVELS) { if (xp >= l.xp) lv = l; }
+      return lv;
+    }
+
+    /** Get next level object (or null if max) */
+    function getNextLevel(xp) {
+      const cur = getLevel(xp);
+      return LEVELS.find(l => l.num === cur.num + 1) || null;
+    }
+
+    /** Calculate XP fill percentage for current level */
+    function getXpPercent(xp) {
+      const cur = getLevel(xp);
+      const next = getNextLevel(xp);
+      if (!next) return 100;
+      const range = next.xp - cur.xp;
+      const progress = xp - cur.xp;
+      return Math.min(100, Math.round((progress / range) * 100));
+    }
+
+    /* ============================================================
+       BADGE HELPERS
+    ============================================================ */
+
+    /** Check & unlock any newly earned badges, return array of new ones */
+    function checkBadges() {
+      const newBadges = [];
+      for (const b of BADGES_DEF) {
+        if (state.xp >= b.xpReq && !state.unlockedBadges.includes(b.id)) {
+          state.unlockedBadges.push(b.id);
+          newBadges.push(b);
+        }
+      }
+      return newBadges;
+    }
+
+    /* ============================================================
+       RENDER — LEVEL PATH
+    ============================================================ */
+    function renderLevelPath() {
+      const container = document.getElementById('levelPath');
+      const cur = getLevel(state.xp);
+      container.innerHTML = LEVELS.map((lv, i) => {
+        const done = state.xp >= lv.xp && cur.num > lv.num;
+        const current = cur.num === lv.num;
+        const cls = done ? 'done' : current ? 'current' : '';
+        const connector = i < LEVELS.length - 1
+          ? `<div class="level-connector${done ? ' done' : ''}"></div>`
+          : '';
+        return `
+      <div class="level-node ${cls}" role="listitem" aria-label="Level ${lv.num}: ${lv.name}${done ? ' (completed)' : current ? ' (current)' : ''}">
+        <div class="level-circle">${done ? '' : lv.num}</div>
+        <div class="level-name">${lv.name}</div>
+        ${connector}
+      </div>`;
+      }).join('');
+    }
+
+    /* ============================================================
+       RENDER — BADGES
+    ============================================================ */
+    function renderBadges() {
+      const grid = document.getElementById('badgesGrid');
+      grid.innerHTML = BADGES_DEF.map(b => {
+        const unlocked = state.unlockedBadges.includes(b.id);
+        return `
+      <div class="badge-card ${unlocked ? 'unlocked' : 'locked'}" role="article" aria-label="${b.name} badge ${unlocked ? 'unlocked' : 'locked'}">
+        ${unlocked ? '<div class="badge-unlocked-tag">✓ Earned</div>' : ''}
+        <span class="badge-emoji" aria-hidden="true">${b.emoji}</span>
+        <div class="badge-name">${b.name}</div>
+        <div class="badge-desc">${b.desc}</div>
+        <div class="badge-req">${unlocked ? '✅ Unlocked' : `🔒 ${b.xpReq} XP needed`}</div>
+      </div>`;
+      }).join('');
+    }
+
+    /* ============================================================
+       RENDER — LEADERBOARD
+    ============================================================ */
+    function renderLeaderboard() {
+      const lv = getLevel(state.xp);
+
+      // Build combined list
+      let allUsers = LB_USERS.map(u => ({ ...u, isUser: false }));
+      const userEntry = { name: 'You (ImpactHero)', emoji: '🦸', xp: state.xp, level: lv.num, isUser: true };
+      allUsers.push(userEntry);
+
+      // Sort descending by XP
+      allUsers.sort((a, b) => b.xp - a.xp);
+
+      // Render rows
+      const tbody = document.getElementById('lbRows');
+      tbody.innerHTML = allUsers.map((u, i) => {
+        const rank = i + 1;
+        const rankClass = rank === 1 ? 'rank-1' : rank === 2 ? 'rank-2' : rank === 3 ? 'rank-3' : '';
+        const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : rank;
+        return `
+      <div class="lb-row ${u.isUser ? 'is-user' : ''}" role="row" aria-label="${u.name}, rank ${rank}, ${u.xp} XP">
+        <div class="lb-rank ${rankClass}">${medal}</div>
+        <div class="lb-avatar">${u.emoji}</div>
+        <div class="lb-info">
+          <div class="lb-name">${u.name}${u.isUser ? ' <span style="color:var(--primary);font-size:11px;">(You)</span>' : ''}</div>
+          <div class="lb-level">Level ${u.level} — ${getLevel(u.xp).name}</div>
+        </div>
+        <div>
+          <div class="lb-xp">${u.xp.toLocaleString()}</div>
+          <div class="lb-xp-label">XP</div>
+        </div>
+      </div>`;
+      }).join('');
+
+      // Render podium (top 3)
+      const top3 = allUsers.slice(0, 3);
+      const podiumOrder = [top3[1], top3[0], top3[2]]; // 2nd, 1st, 3rd
+      const podiumClasses = ['podium-2', 'podium-1', 'podium-3'];
+      const podiumCrowns = ['🥈', '🥇', '🥉'];
+      const podiumHeights = ['90px', '120px', '70px'];
+      document.getElementById('podiumItems').innerHTML = podiumOrder.map((u, i) => {
+        if (!u) return '';
+        return `
+      <div class="podium-item ${podiumClasses[i]}">
+        <div class="podium-bar" style="height:${podiumHeights[i]}">
+          <div class="podium-crown">${podiumCrowns[i]}</div>
+          <div class="podium-place">${u.emoji}</div>
+        </div>
+        <div class="podium-name">${u.name.split(' ')[0]}</div>
+        <div class="podium-xp">${u.xp.toLocaleString()} XP</div>
+      </div>`;
+      }).join('');
+    }
+
+    /* ============================================================
+       RENDER — ACTIVITY FEED
+    ============================================================ */
+    function renderFeed() {
+      const feed = document.getElementById('activityFeed');
+      const count = document.getElementById('feedCount');
+      count.textContent = `(${state.feed.length})`;
+
+      if (state.feed.length === 0) {
+        feed.innerHTML = '<div class="feed-empty">🌱 No activities yet. Start your journey!</div>';
+        return;
+      }
+      // Show most recent first
+      feed.innerHTML = [...state.feed].reverse().map(item =>
+        `<div class="feed-item" role="listitem">
+      <span class="feed-emoji" aria-hidden="true">${item.emoji}</span>
+      <div class="feed-text">
+        <div class="feed-name">${item.name}</div>
+        <div class="feed-time">${item.time}</div>
+      </div>
+      <span class="feed-xp-tag">+${item.xp} XP</span>
+    </div>`
+      ).join('');
+    }
+
+    /* ============================================================
+       RENDER — IMPACT BARS (Portfolio)
+    ============================================================ */
+    function renderImpactBars() {
+      const total = state.volunteer + state.donate + state.quiz + state.community || 1;
+      const bars = [
+        { label: 'Volunteer Work', val: state.volunteer, max: total, color: '#00d4aa' },
+        { label: 'Item Donations', val: state.donate, max: total, color: '#7c3aed' },
+        { label: 'Awareness Quiz', val: state.quiz, max: total, color: '#f59e0b' },
+        { label: 'Community Drives', val: state.community, max: total, color: '#10b981' },
+      ];
+      document.getElementById('impactBars').innerHTML = bars.map(b => {
+        const pct = Math.round((b.val / b.max) * 100);
+        return `
+      <div class="ibar-row">
+        <div class="ibar-label">
+          <span>${b.label}</span>
+          <span>${b.val} activities</span>
+        </div>
+        <div class="ibar-bg">
+          <div class="ibar-fill" style="width:${pct}%; background:${b.color}"></div>
+        </div>
+      </div>`;
+      }).join('');
+    }
+
+    /* ============================================================
+       RENDER — PORTFOLIO BADGES
+    ============================================================ */
+    function renderPortfolioBadges() {
+      const cont = document.getElementById('portfolioBadges');
+      const earned = BADGES_DEF.filter(b => state.unlockedBadges.includes(b.id));
+      if (earned.length === 0) {
+        cont.innerHTML = '<div class="pb-no-badge">🔒 No badges unlocked yet. Keep going!</div>';
+        return;
+      }
+      cont.innerHTML = earned.map(b =>
+        `<div class="pb-item has-badge" role="listitem" aria-label="${b.name} badge earned">
+      <span class="pb-emoji" aria-hidden="true">${b.emoji}</span>
+      <span class="pb-name">${b.name}</span>
+    </div>`
+      ).join('');
+    }
+
+    /* ============================================================
+       RENDER — DASHBOARD STATS + ALL UI
+    ============================================================ */
+    function renderAll() {
+      const lv = getLevel(state.xp);
+      const next = getNextLevel(state.xp);
+      const pct = getXpPercent(state.xp);
+      const xpToNext = next ? next.xp - state.xp : 0;
+      const earned = state.unlockedBadges.length;
+
+      // Navbar XP
+      document.getElementById('navXp').textContent = `${state.xp.toLocaleString()} XP`;
+
+      // Hero card
+      document.getElementById('heroCardLevel').textContent = `Level ${lv.num} — ${lv.name}`;
+      document.getElementById('heroCardXp').textContent = `${state.xp} XP`;
+      document.getElementById('heroCardNext').textContent = next ? `Next: ${next.xp} XP` : '🏆 Max Level!';
+      document.getElementById('heroCardFill').style.width = pct + '%';
+      document.getElementById('heroCardBadges').textContent = BADGES_DEF.filter(b => state.unlockedBadges.includes(b.id)).map(b => b.emoji).join(' ') || '🔒🔒🔒🔒';
+
+      // Dashboard profile
+      document.getElementById('profileLevel').textContent = `Level ${lv.num} — ${lv.name}`;
+      document.getElementById('dashXpCurrent').textContent = `${state.xp} XP`;
+      document.getElementById('dashXpNext').textContent = next ? `Next: ${next.xp} XP` : '🏆 Maxed!';
+      document.getElementById('dashXpBar').style.width = pct + '%';
+      document.getElementById('dashXpRemain').textContent = next ? `${xpToNext} XP to level up` : 'Maximum level reached! 🎉';
+
+      // Profile stats
+      setText('statTotalXp', state.xp);
+      setText('statLevel', lv.num);
+      setText('statActivities', state.volunteer + state.donate + state.quiz + state.community);
+      setText('statBadges', earned);
+
+      // Impact cards
+      setText('statVolunteer', state.volunteer);
+      setText('statDonate', state.donate);
+      setText('statQuiz', state.quiz);
+      setText('statCommunity', state.community);
+
+      // Activity counts
+      document.getElementById('volCount').textContent = `Sessions logged: ${state.volunteer}`;
+      document.getElementById('donCount').textContent = `Donations logged: ${state.donate}`;
+      document.getElementById('quizCount').textContent = `Quizzes completed: ${state.quiz}`;
+      document.getElementById('commCount').textContent = `Drives joined: ${state.community}`;
+
+      // Portfolio contribution stats
+      setText('contribXp', state.xp);
+      setText('contribActs', state.volunteer + state.donate + state.quiz + state.community);
+      setText('contribBadges', earned);
+      setText('contribLevel', lv.num);
+
+      // Other renders
+      renderLevelPath();
+      renderBadges();
+      renderLeaderboard();
+      renderFeed();
+      renderImpactBars();
+      renderPortfolioBadges();
+    }
+
+    // Helper to set element text content safely
+    function setText(id, val) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = val;
+    }
+
+    /* ============================================================
+       LOG ACTIVITY
+    ============================================================ */
+    function logActivity(type) {
+      const acts = {
+        volunteer: { xp: 50, emoji: '🤝', name: 'Volunteer Session', count: 'volunteer' },
+        donate: { xp: 30, emoji: '🎁', name: 'Item Donation', count: 'donate' },
+        community: { xp: 40, emoji: '🌍', name: 'Community Drive', count: 'community' },
+      };
+
+      const act = acts[type];
+      if (!act) return;
+
+      // Update state
+      state.xp += act.xp;
+      state[act.count]++;
+
+      // Add to feed
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        + ' · ' + now.toLocaleDateString([], { month: 'short', day: 'numeric' });
+      state.feed.push({ emoji: act.emoji, name: act.name, time: timeStr, xp: act.xp });
+
+      // Check for new badges
+      const newBadges = checkBadges();
+
+      // Persist
+      saveState();
+
+      // UI updates
+      renderAll();
+      showToast(act.emoji, act.name + ' logged!', `+${act.xp} XP earned`);
+
+      // Celebrate new badges
+      newBadges.forEach(b => {
+        setTimeout(() => {
+          showToast(b.emoji, `Badge Unlocked: ${b.name}!`, 'Achievement earned 🎉');
+          launchConfetti();
+        }, 700);
+      });
+
+      // Animate the button
+      const btns = { volunteer: 'logVolBtn', donate: 'logDonBtn', community: 'logCommBtn' };
+      animateBtn(btns[type]);
+    }
+
+    /* ============================================================
+       QUIZ LOGIC
+    ============================================================ */
+    let quizActive = false;
+    let currentQuizQ = null;
+    let quizAnswered = false;
+    let lastQuizIndex = -1;
+
+    function getRandomQuestion() {
+      let idx;
+      do {
+        idx = Math.floor(Math.random() * QUIZ_POOL.length);
+      } while (idx === lastQuizIndex && QUIZ_POOL.length > 1);
+      lastQuizIndex = idx;
+      return QUIZ_POOL[idx];
+    }
+
+    function openQuiz() {
+      if (quizActive) return;
+      quizActive = true;
+      quizAnswered = false;
+
+      // Pick a random question that is different from last time
+      currentQuizQ = getRandomQuestion();
+      renderQuiz();
+      document.getElementById('quizModal').classList.add('open');
+    }
+
+    function renderQuiz() {
+      const q = currentQuizQ;
+      const html = `
+    <div class="quiz-q">${q.q}</div>
+    <div class="quiz-options">
+      ${q.opts.map((opt, i) =>
+        `<button class="quiz-opt" id="qopt${i}" onclick="answerQuiz(${i})">${String.fromCharCode(65 + i)}. ${opt}</button>`
+      ).join('')}
+    </div>
+    <div id="quizFeedback" style="display:none"></div>
+    <div id="quizActions" style="display:none; margin-top:16px; gap:12px;">
+      <button class="btn btn-ghost" onclick="closeQuiz()" style="flex:1; font-size:14px; padding:10px 14px; justify-content:center;">Close</button>
+      <button class="btn btn-primary" onclick="nextQuizQuestion()" style="flex:1; font-size:14px; padding:10px 14px; justify-content:center;">Next ➡️</button>
+    </div>`;
+      document.getElementById('quizContent').innerHTML = html;
+    }
+
+    function answerQuiz(idx) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+      const q = currentQuizQ;
+      const opts = document.querySelectorAll('.quiz-opt');
+
+      opts.forEach((el, i) => {
+        el.disabled = true;
+        if (i === q.correct) el.classList.add('correct');
+        else if (i === idx && idx !== q.correct) el.classList.add('wrong');
+      });
+
+      const fb = document.getElementById('quizFeedback');
+      const isCorrect = idx === q.correct;
+      fb.style.display = 'block';
+      fb.className = 'quiz-feedback ' + (isCorrect ? 'ok' : 'bad');
+      fb.textContent = isCorrect
+        ? `✅ Correct! ${q.exp} +10 XP awarded!`
+        : `❌ Not quite. ${q.exp}`;
+
+      document.getElementById('quizActions').style.display = 'flex';
+
+      if (isCorrect) {
+        state.xp += 10;
+        state.quiz++;
+
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+          + ' · ' + now.toLocaleDateString([], { month: 'short', day: 'numeric' });
+        state.feed.push({ emoji: '📚', name: 'Awareness Quiz Completed', time: timeStr, xp: 10 });
+
+        const newBadges = checkBadges();
+        saveState();
+        renderAll();
+        showToast('📚', 'Quiz Completed!', '+10 XP earned');
+        newBadges.forEach(b => {
+          setTimeout(() => {
+            showToast(b.emoji, `Badge Unlocked: ${b.name}!`, 'Achievement earned 🎉');
+            launchConfetti();
+          }, 900);
+        });
+      }
+    }
+
+    function nextQuizQuestion() {
+      quizAnswered = false;
+      currentQuizQ = getRandomQuestion();
+      renderQuiz();
+    }
+
+    function closeQuiz() {
+      document.getElementById('quizModal').classList.remove('open');
+      quizActive = false;
+      quizAnswered = false;
+    }
+
+    document.getElementById('quizClose').addEventListener('click', closeQuiz);
+    document.getElementById('quizModal').addEventListener('click', function (e) {
+      if (e.target === this) closeQuiz();
+    });
+
+    /* ============================================================
+       TOAST NOTIFICATION
+    ============================================================ */
+    let toastTimer = null;
+    function showToast(emoji, msg, xpMsg) {
+      clearTimeout(toastTimer);
+      const toast = document.getElementById('xpToast');
+      document.getElementById('toastIcon').textContent = emoji;
+      document.getElementById('toastMsg').textContent = msg;
+      document.getElementById('toastXp').textContent = xpMsg;
+      toast.classList.add('show');
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    /* ============================================================
+       CONFETTI BURST
+    ============================================================ */
+    function launchConfetti() {
+      const colors = ['#00d4aa', '#7c3aed', '#f59e0b', '#10b981', '#ef4444', '#a78bfa', '#00ff88'];
+      for (let i = 0; i < 40; i++) {
+        const el = document.createElement('div');
+        el.className = 'confetti-piece';
+        el.style.cssText = `
+      left: ${Math.random() * 100}vw;
+      top: ${Math.random() * 40 + 10}vh;
+      background: ${colors[Math.floor(Math.random() * colors.length)]};
+      width: ${Math.random() * 10 + 6}px;
+      height: ${Math.random() * 10 + 6}px;
+      border-radius: ${Math.random() > 0.5 ? '50%' : '2px'};
+      --tx: ${(Math.random() - 0.5) * 200}px;
+      animation-duration: ${Math.random() * 0.8 + 1}s;
+      animation-delay: ${Math.random() * 0.4}s;
+    `;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 2000);
+      }
+    }
+
+    /* ============================================================
+       BUTTON ANIMATION
+    ============================================================ */
+    function animateBtn(id) {
+      const btn = document.getElementById(id);
+      if (!btn) return;
+      btn.style.transform = 'scale(0.96)';
+      setTimeout(() => { btn.style.transform = ''; }, 200);
+    }
+
+    /* ============================================================
+       SMOOTH SCROLL / NAV
+    ============================================================ */
+    function scrollToSection(id) {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      // Update active nav link
+      document.querySelectorAll('.nav-link').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('onclick')?.includes(id));
+      });
+      // Close mobile menu
+      document.getElementById('navLinks').classList.remove('open');
+    }
+
+    // Hamburger toggle
+    document.getElementById('hamburger').addEventListener('click', function () {
+      const open = document.getElementById('navLinks').classList.toggle('open');
+      this.setAttribute('aria-expanded', open);
+    });
+
+    // Update active nav on scroll
+    window.addEventListener('scroll', () => {
+      const sections = ['hero', 'dashboard', 'activities', 'badges', 'leaderboard', 'portfolio'];
+      const scrollY = window.scrollY + 100;
+      let active = 'hero';
+      sections.forEach(id => {
+        const el = document.getElementById(id);
+        if (el && el.offsetTop <= scrollY) active = id;
+      });
+      document.querySelectorAll('.nav-link').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('onclick')?.includes(active));
+      });
+    }, { passive: true });
+
+    /* ============================================================
+       ANIMATED PARTICLES (Hero)
+    ============================================================ */
+    function spawnParticles() {
+      const container = document.getElementById('particles');
+      if (!container) return;
+      container.style.cssText = 'position:absolute;inset:0;pointer-events:none;overflow:hidden;';
+      for (let i = 0; i < 20; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        const size = Math.random() * 6 + 3;
+        const colors = ['#00d4aa', '#7c3aed', '#f59e0b', '#10b981'];
+        p.style.cssText = `
+      width:${size}px; height:${size}px;
+      background:${colors[Math.floor(Math.random() * colors.length)]};
+      left:${Math.random() * 100}%; top:${Math.random() * 100}%;
+      opacity:${Math.random() * 0.5 + 0.2};
+      animation-delay:${Math.random() * 8}s;
+      animation-duration:${Math.random() * 6 + 6}s;
+    `;
+        container.appendChild(p);
+      }
+    }
+
+    /* ============================================================
+       INTERSECTION OBSERVER — animate sections on scroll
+    ============================================================ */
+    function setupScrollAnimations() {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.style.opacity = '1';
+            entry.target.style.transform = 'translateY(0)';
+          }
+        });
+      }, { threshold: 0.08 });
+
+      document.querySelectorAll('.card, .activity-card, .badge-card, .impact-card, .lb-table, .feed-card, .impact-summary, .contrib-stats, .portfolio-badges').forEach(el => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(24px)';
+        el.style.transition = 'opacity 0.55s ease, transform 0.55s ease';
+        observer.observe(el);
+      });
+    }
+
+    /* ============================================================
+       INIT
+    ============================================================ */
+    function init() {
+      loadState();
+
+      // Ensure beginner badge always unlocked
+      if (!state.unlockedBadges.includes('beginner')) state.unlockedBadges.push('beginner');
+
+      renderAll();
+      spawnParticles();
+
+      // Delay scroll animations slightly so initial render is done
+      setTimeout(setupScrollAnimations, 200);
+    }
+
+    // Bootstrap
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+
+</html>
